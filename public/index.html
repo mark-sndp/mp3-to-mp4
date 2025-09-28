@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MP3 to MP4 Converter</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="./styles.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="header-section text-center mb-5">
+                    <h1 class="display-4 mb-3">
+                        <i class="fas fa-music text-primary me-3"></i>
+                        MP3 to MP4 Converter
+                    </h1>
+                    <p class="lead text-muted">
+                        Convert your MP3 audio files to MP4 videos with optional cover art
+                    </p>
+                </div>
+
+                <!-- Upload Form -->
+                <div class="card shadow-lg mb-4" id="uploadCard">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-upload me-2"></i>
+                            Upload Files
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="conversionForm" enctype="multipart/form-data">
+                            <!-- MP3 File Upload -->
+                            <div class="mb-4">
+                                <label for="mp3File" class="form-label fw-bold">
+                                    <i class="fas fa-file-audio text-success me-2"></i>
+                                    MP3 Audio File <span class="text-danger">*</span>
+                                </label>
+                                <input type="file" class="form-control form-control-lg" id="mp3File" name="mp3File" accept="audio/*" required>
+                                <div class="form-text">
+                                    Select an MP3 or other audio file to convert (Max size: 50MB)
+                                </div>
+                                <div class="invalid-feedback" id="mp3FileError"></div>
+                            </div>
+
+                            <!-- Cover Image Upload -->
+                            <div class="mb-4">
+                                <label for="coverImage" class="form-label fw-bold">
+                                    <i class="fas fa-image text-info me-2"></i>
+                                    Cover Art Image <span class="text-muted">(optional)</span>
+                                </label>
+                                <input type="file" class="form-control form-control-lg" id="coverImage" name="coverImage" accept="image/*">
+                                <div class="form-text">
+                                    Upload a cover image (recommended: 1:1 or 16:9 aspect ratio). If not provided, a default music icon will be used.
+                                </div>
+                                <div class="invalid-feedback" id="coverImageError"></div>
+                            </div>
+
+                            <!-- File Preview -->
+                            <div id="filePreview" class="mb-4" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="preview-card" id="audioPreview">
+                                            <h6 class="text-muted mb-2">Audio File:</h6>
+                                            <p id="audioFileName" class="mb-1"></p>
+                                            <small id="audioFileSize" class="text-muted"></small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="preview-card" id="imagePreview">
+                                            <h6 class="text-muted mb-2">Cover Image:</h6>
+                                            <img id="imagePreviewImg" src="" alt="Cover preview" class="preview-image mb-2" style="display: none;">
+                                            <p id="imageFileName" class="mb-1"></p>
+                                            <small id="imageFileSize" class="text-muted"></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg" id="convertBtn">
+                                    <i class="fas fa-cogs me-2"></i>
+                                    Convert to MP4
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Conversion Log Section -->
+                <div class="card shadow-lg mb-4" id="logCard" style="display: none;">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-list me-2"></i>
+                            Conversion Log
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="logContainer" class="log-container">
+                            <div id="logMessages" class="log-messages"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="successModalLabel">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Conversion Successful!
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center">
+                        <i class="fas fa-video text-success" style="font-size: 3rem;"></i>
+                        <p class="mt-3 mb-2">Your MP3 file has been successfully converted to MP4!</p>
+                        <p class="text-muted">
+                            <strong>Output file:</strong> <span id="outputFileName"></span><br>
+                            <strong>Processing time:</strong> <span id="processingTime"></span>
+                        </p>
+                        <p class="small text-muted mt-3">
+                            The converted file has been saved to the <code>output</code> folder.
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" data-bs-dismiss="modal">
+                        <i class="fas fa-check me-2"></i>
+                        Great!
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" id="convertAnotherBtn">
+                        <i class="fas fa-plus me-2"></i>
+                        Convert Another
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="errorModalLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Conversion Failed
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center">
+                        <i class="fas fa-times-circle text-danger" style="font-size: 3rem;"></i>
+                        <p class="mt-3 mb-2">Sorry, the conversion process failed.</p>
+                        <div class="alert alert-danger mt-3">
+                            <strong>Error:</strong> <span id="errorMessage"></span>
+                        </div>
+                        <p class="small text-muted">
+                            Please check your files and try again. Make sure the audio file is valid and not corrupted.
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>
+                        Close
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" id="tryAgainBtn">
+                        <i class="fas fa-redo me-2"></i>
+                        Try Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
